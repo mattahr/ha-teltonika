@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the Teltonika app",
+        "description": "The URL of the app's HTTP API and the API token shown on the app's web page (Home Assistant section). Leave the token empty if the app runs with TELTONIKA_API_AUTH=off.",
+        "data": {
+          "url": "URL",
+          "api_token": "API token",
+          "entities": "Entities"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update the API token",
+        "data": {
+          "api_token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the app",
+      "invalid_auth": "The token was not accepted"
+    },
+    "abort": {
+      "already_configured": "This app instance is already configured",
+      "reauth_successful": "Token updated"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "entities": "Entities (changing this enables or disables existing entities)",
+          "scan_interval": "Safety poll interval (seconds); changes normally arrive over the event stream"
+        }
+      }
+    }
+  },
+  "selector": {
+    "entities": {
+      "options": {
+        "curated": "Curated set: position, ignition, movement, speed, RPM, coolant, 12 V, odometer, fuel, trip, DTC, signal, tracker battery, VIN, last seen. The rest can be enabled per entity later.",
+        "all": "All parameters the app reports (around 60 entities per vehicle)"
+      }
+    }
+  }
+}

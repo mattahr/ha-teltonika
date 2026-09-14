@@ -1,0 +1,13 @@
+{
+  "domain": "teltonika",
+  "name": "Teltonika Vehicle Tracker",
+  "codeowners": ["@mattahr"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/mattahr/ha-teltonika",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/mattahr/ha-teltonika/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

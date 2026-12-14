@@ -1,7 +1,7 @@
-"""Number, enum and text parameters, plus last-seen timestamps, as sensors."""
+"""Number, enum and text parameters, plus last-seen timestamps and delivery delay, as sensors."""
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.const import EntityCategory
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -13,6 +13,7 @@ from .entity import TeltonikaEntity
 SENSOR_KINDS = {"number", "enum", "text", "timestamp"}
 POSITION_KEYS = {"latitude", "longitude"}
 TIMESTAMPS = {"last_seen": "Last seen", "last_record": "Last record"}
+DELAY_KEY = "delivery_delay"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: TeltonikaConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -32,6 +33,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: TeltonikaConfigEntry, as
                 if f"{imei}_{key}" not in known:
                     known.add(f"{imei}_{key}")
                     new.append(TeltonikaTimestampSensor(coordinator, imei, key))
+            if f"{imei}_{DELAY_KEY}" not in known:
+                known.add(f"{imei}_{DELAY_KEY}")
+                new.append(TeltonikaDelaySensor(coordinator, imei, DELAY_KEY))
         if new:
             async_add_entities(new)
 
@@ -85,3 +89,23 @@ class TeltonikaTimestampSensor(TeltonikaEntity, SensorEntity):
             return None
         raw = vehicle.last_received_utc if self.key == "last_seen" else vehicle.last_record_utc
         return dt_util.parse_datetime(raw) if raw else None
+
+
+class TeltonikaDelaySensor(TeltonikaEntity, SensorEntity):
+    """Seconds from measurement to arrival for the latest record. Large while the tracker sends stored
+    records after a time without connection; those don't wake the event stream, so the safety poll updates it."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def name(self) -> str:
+        return "Delivery delay"
+
+    @property
+    def native_value(self):
+        vehicle = self.vehicle
+        return vehicle.last_delay_s if vehicle else None

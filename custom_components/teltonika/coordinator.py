@@ -24,6 +24,7 @@ class Vehicle:
     records: int
     last_received_utc: str | None
     last_record_utc: str | None
+    last_delay_s: float | None   # how late the latest record arrived, stored records included
     parameters: dict[str, dict]  # key -> effective catalog entry (only enabled ones)
     state: dict[str, dict]       # key -> {"value", "unit", "quality", "time_utc", ...}
 
@@ -84,6 +85,7 @@ class TeltonikaCoordinator(DataUpdateCoordinator[dict[str, Vehicle]]):
             device["imei"]: Vehicle(
                 imei=device["imei"], name=device.get("name") or device["imei"], records=device.get("records", 0),
                 last_received_utc=device.get("last_received_utc"), last_record_utc=device.get("last_record_utc"),
+                last_delay_s=device.get("last_delay_s"),
                 parameters={p["key"]: p for p in device.get("parameters", []) if p.get("enabled", True)},
                 state=device.get("state", {}))
             for device in snapshot.get("devices", [])
